@@ -12,7 +12,7 @@ namespace ExamMasterPro.Data
                 {
                     FullName = "System Administrator",
                     UserName = "admin",
-                    Password = "admin123",
+                    Password = "CHANGE_ME_AFTER_FIRST_LOGIN",
                     Role = "SuperAdmin",
                     IsActive = true
                 });

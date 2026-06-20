@@ -1,0 +1,100 @@
+﻿@{
+    Layout = null;
+    var tests = ViewBag.Tests as List<ExamMasterPro.Models.MockTest>;
+    var results = ViewBag.Results as List<ExamMasterPro.Models.TestResult>;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Student Dashboard</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark px-3">
+        <span class="navbar-brand">ExamMaster Pro</span>
+        <span class="text-white">Welcome, @ViewBag.StudentName</span>
+        <a href="/StudentPortal/Profile" class="btn btn-secondary btn-sm me-2">My Profile</a>
+        <a href="/StudentPortal/Analytics" class="btn btn-info btn-sm me-2">My Analytics</a>
+        <a href="/StudentPortal/Logout" class="btn btn-warning btn-sm">Logout</a>
+    </nav>
+
+    <div class="container mt-4">
+
+        <h4>Available Mock Tests</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Sr.</th>
+                    <th>Test Name</th>
+                    <th>Course</th>
+                    <th>Questions</th>
+                    <th>Timer</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (tests != null)
+                {
+                    int sr = 1;
+                    foreach (var test in tests)
+                    {
+                        <tr>
+                            <td>@sr</td>
+                            <td>@test.TestName</td>
+                            <td>@test.Course.CourseName</td>
+                            <td>@test.TotalQuestions</td>
+                            <td>@test.TimerMinutes Min</td>
+                            <td>
+                                <a href="/StudentPortal/StartTest/@test.Id"
+                                   class="btn btn-primary btn-sm">Start Test</a>
+                            </td>
+                        </tr>
+                        sr++;
+                    }
+                }
+            </tbody>
+        </table>
+
+        <hr />
+
+        <h4>My Test History</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Sr.</th>
+                    <th>Test Name</th>
+                    <th>Score</th>
+                    <th>Correct</th>
+                    <th>Wrong</th>
+                    <th>Skipped</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (results != null)
+                {
+                    int sr = 1;
+                    foreach (var result in results)
+                    {
+                        <tr>
+                            <td>@sr</td>
+                            <td>@result.MockTest.TestName</td>
+                            <td>@result.Score</td>
+                            <td>@result.Correct</td>
+                            <td>@result.Wrong</td>
+                            <td>@result.Skipped</td>
+                            <td>@result.AttemptedDate.ToString("dd-MM-yyyy hh:mm tt")</td>
+                        </tr>
+                        sr++;
+                    }
+                }
+            </tbody>
+        </table>
+
+    </div>
+
+</body>
+</html>

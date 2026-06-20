@@ -1,0 +1,44 @@
+﻿@model List<ExamMasterPro.Models.Course>
+
+<h2>Courses</h2>
+
+<a href="/Course/Create" class="btn btn-success mb-3">Add New Course</a>
+
+<form method="post" action="/Course/DeleteSelected">
+
+    <button type="submit" class="btn btn-danger mb-3"
+            onclick="return confirm('Are you sure want to delete ?')">
+        Delete Selected
+    </button>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>Sr. No.</th>
+                <th>Course Name</th>
+                <th>Description</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>
+                        <input type="checkbox" name="selectedIds" value="@item.Id" />
+                    </td>
+                    <td>@(Model.IndexOf(item) + 1)</td>
+                    <td>@item.CourseName</td>
+                    <td>@item.Description</td>
+                    <td>@item.IsActive</td>
+                    <td>
+                        <a href="/Course/Edit/@item.Id" class="btn btn-warning btn-sm">Edit</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</form>

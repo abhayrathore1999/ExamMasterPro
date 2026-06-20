@@ -1,0 +1,103 @@
+﻿@{
+    Layout = null;
+    var resultDetails = ViewBag.ResultDetails as List<dynamic>;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Test Result</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+    <div class="container mt-4">
+
+        <div class="card p-4 text-center mb-4">
+            <h2>Test Result</h2>
+            <h4>@ViewBag.TestName</h4>
+            <hr />
+            <div class="row mt-3">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white p-3">
+                        <h5>Total</h5>
+                        <h2>@ViewBag.Total</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white p-3">
+                        <h5>Correct</h5>
+                        <h2>@ViewBag.Correct</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-danger text-white p-3">
+                        <h5>Wrong</h5>
+                        <h2>@ViewBag.Wrong</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white p-3">
+                        <h5>Skipped</h5>
+                        <h2>@ViewBag.Skipped</h2>
+                    </div>
+                </div>
+            </div>
+            <h3 class="mt-4">Score: @ViewBag.Score</h3>
+            <a href="/MockTest/Index" class="btn btn-primary mt-3">Back to Tests</a>
+        </div>
+
+        <h4>Answer Review</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Sr.</th>
+                    <th>Question</th>
+                    <th>Your Answer</th>
+                    <th>Correct Answer</th>
+                    <th>Status</th>
+                    <th>Explanation</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (resultDetails != null)
+                {
+                    int sr = 1;
+                    foreach (var item in resultDetails)
+                    {
+                        string rowClass = item.Status == "Correct" ? "table-success" :
+                                          item.Status == "Wrong" ? "table-danger" : "table-warning";
+                        <tr class="@rowClass">
+                            <td>@sr</td>
+                            <td>@item.QuestionText</td>
+                            <td>
+                                @if (!string.IsNullOrEmpty((string)item.SelectedAnswer))
+                                {
+                                    @($"{item.SelectedAnswer}. ")
+                                    @(item.SelectedAnswer == "A" ? item.OptionA :
+                                      item.SelectedAnswer == "B" ? item.OptionB :
+                                      item.SelectedAnswer == "C" ? item.OptionC : item.OptionD)
+                                }
+                                else
+                                {
+                                    <span>Not Attempted</span>
+                                }
+                            </td>
+                            <td>
+                                @($"{item.CorrectAnswer}. ")
+                                @(item.CorrectAnswer == "A" ? item.OptionA :
+                                  item.CorrectAnswer == "B" ? item.OptionB :
+                                  item.CorrectAnswer == "C" ? item.OptionC : item.OptionD)
+                            </td>
+                            <td>@item.Status</td>
+                            <td>@item.Explanation</td>
+                        </tr>
+                        sr++;
+                    }
+                }
+            </tbody>
+        </table>
+
+    </div>
+</body>
+</html>

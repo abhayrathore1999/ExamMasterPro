@@ -1,0 +1,60 @@
+﻿@model ExamMasterPro.Models.StudentUser
+
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>My Profile</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark px-3">
+        <span class="navbar-brand">ExamMaster Pro</span>
+        <a href="/StudentPortal/Dashboard" class="btn btn-secondary btn-sm">Back to Dashboard</a>
+        <a href="/StudentPortal/Logout" class="btn btn-warning btn-sm">Logout</a>
+    </nav>
+
+    <div class="container mt-4">
+
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger">@TempData["Error"]</div>
+        }
+
+        <div class="card p-4">
+            <h5>My Profile</h5>
+            <form method="post" action="/StudentPortal/UpdateProfile">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="Id" value="@Model.Id" />
+
+                <div class="mb-3">
+                    <label>Full Name</label>
+                    <input type="text" name="FullName" class="form-control" value="@Model.FullName" />
+                </div>
+
+                <div class="mb-3">
+                    <label>Current Password</label>
+                    <input type="password" name="CurrentPassword" class="form-control" />
+                </div>
+
+                <div class="mb-3">
+                    <label>New Password (Optional)</label>
+                    <input type="password" name="NewPassword" class="form-control" />
+                </div>
+
+                <button type="submit" class="btn btn-primary">Update Profile</button>
+            </form>
+        </div>
+
+    </div>
+</body>
+</html>

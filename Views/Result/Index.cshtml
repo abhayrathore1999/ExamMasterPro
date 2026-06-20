@@ -1,0 +1,33 @@
+﻿@model List<ExamMasterPro.Models.TestResult>
+
+<h2>All Results</h2>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Sr. No.</th>
+            <th>Student Name</th>
+            <th>Test Name</th>
+            <th>Score</th>
+            <th>Correct</th>
+            <th>Wrong</th>
+            <th>Skipped</th>
+            <th>Date</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@(Model.IndexOf(item) + 1)</td>
+                <td>@item.StudentUser.FullName</td>
+                <td>@item.MockTest.TestName</td>
+                <td>@item.Score</td>
+                <td>@item.Correct</td>
+                <td>@item.Wrong</td>
+                <td>@item.Skipped</td>
+                <td>@item.AttemptedDate.ToString("dd-MM-yyyy hh:mm tt")</td>
+            </tr>
+        }
+    </tbody>
+</table>

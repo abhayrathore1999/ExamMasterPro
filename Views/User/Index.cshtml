@@ -1,0 +1,46 @@
+﻿@model List<ExamMasterPro.Models.StudentUser>
+
+<h2>Users</h2>
+
+<a href="/User/Create" class="btn btn-success mb-3">Add New User</a>
+
+<form method="post" action="/User/DeleteSelected">
+
+    <button type="submit" class="btn btn-danger mb-3"
+            onclick="return confirm('Are you sure want to delete?')">
+        Delete Selected
+    </button>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>Sr. No.</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Mobile</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><input type="checkbox" name="selectedIds" value="@item.Id" /></td>
+                    <td>@(Model.IndexOf(item) + 1)</td>
+                    <td>@item.FullName</td>
+                    <td>@item.UserName</td>
+                    <td>@item.Mobile</td>
+                    <td>@item.Email</td>
+                    <td>@item.IsActive</td>
+                    <td>
+                        <a href="/User/Edit/@item.Id" class="btn btn-warning btn-sm">Edit</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</form>

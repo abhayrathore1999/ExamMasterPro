@@ -1,0 +1,56 @@
+﻿@model ExamMasterPro.Models.MockTest
+
+<h2>Add New Mock Test</h2>
+
+<form method="post" action="/MockTest/Create">
+    @Html.AntiForgeryToken()
+
+    <div class="mb-3">
+        <label>Test Name</label>
+        <input asp-for="TestName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Course</label>
+        <select asp-for="CourseId" class="form-control">
+            <option value="">-- Select Course --</option>
+            @foreach (var course in ViewBag.Courses)
+            {
+                <option value="@course.Id">@course.CourseName</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Select Subjects</label>
+        <div class="border p-2">
+            @foreach (var subject in ViewBag.Subjects)
+            {
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox"
+                           name="SelectedSubjectIds" value="@subject.Id" />
+                    <label class="form-check-label">@subject.SubjectName</label>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label>Total Questions</label>
+        <input asp-for="TotalQuestions" class="form-control" type="number" />
+    </div>
+
+    <div class="mb-3">
+        <label>Timer (Minutes)</label>
+        <input asp-for="TimerMinutes" class="form-control" type="number" />
+    </div>
+
+    <div class="mb-3">
+        <label>Active</label>
+        <input asp-for="IsActive" type="checkbox" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Test</button>
+    <a href="/MockTest/Index" class="btn btn-secondary">Back</a>
+
+</form>

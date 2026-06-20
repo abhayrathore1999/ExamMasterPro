@@ -1,0 +1,142 @@
+﻿@model ExamMasterPro.Models.AdminUser
+
+<h2>Settings</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<!-- Admin Profile -->
+<div class="card p-4 mb-4">
+    <h5>Admin Info</h5>
+    <table class="table">
+        <tr>
+            <td><strong>Full Name</strong></td>
+            <td>@Model.FullName</td>
+        </tr>
+        <tr>
+            <td><strong>Username</strong></td>
+            <td>@Model.UserName</td>
+        </tr>
+        <tr>
+            <td><strong>Role</strong></td>
+            <td>@Model.Role</td>
+        </tr>
+    </table>
+</div>
+
+<!-- Update Admin Name -->
+<div class="card p-4 mb-4">
+    <h5>Update Name</h5>
+    <form method="post" action="/Settings/UpdateProfile">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label>Full Name</label>
+            <input type="text" name="FullName" class="form-control" value="@Model.FullName" />
+        </div>
+        <button type="submit" class="btn btn-primary">Update Name</button>
+    </form>
+</div>
+
+<!-- Change Password -->
+<div class="card p-4 mb-4">
+    <h5>Change Password</h5>
+    <form method="post" action="/Settings/ChangePassword">
+        @Html.AntiForgeryToken()
+        <div class="mb-3">
+            <label>Current Password</label>
+            <input type="password" name="CurrentPassword" class="form-control" />
+        </div>
+        <div class="mb-3">
+            <label>New Password</label>
+            <input type="password" name="NewPassword" class="form-control" />
+        </div>
+        <button type="submit" class="btn btn-primary">Change Password</button>
+    </form>
+</div>
+
+<!-- Manage Users -->
+<div class="card p-4 mb-4">
+    <h5>Manage Student Users</h5>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Sr.</th>
+                <th>Full Name</th>
+                <th>Username</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @if (ViewBag.Users != null)
+            {
+                int sr = 1;
+                foreach (var user in ViewBag.Users)
+                {
+                    <tr>
+                        <td>@sr</td>
+                        <td>@user.FullName</td>
+                        <td>@user.UserName</td>
+                        <td>
+                            <button class="btn btn-warning btn-sm"
+                                    onclick="openEditUser(@user.Id, '@user.FullName', '@user.UserName')">
+                                Edit
+                            </button>
+                        </td>
+                    </tr>
+                    sr++;
+                }
+            }
+        </tbody>
+    </table>
+</div>
+
+<!-- Edit User Modal -->
+<div class="modal fade" id="editUserModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Edit User</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" action="/Settings/UpdateUser">
+                @Html.AntiForgeryToken()
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="editUserId" />
+                    <div class="mb-3">
+                        <label>Full Name</label>
+                        <input type="text" name="FullName" id="editFullName" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label>Username</label>
+                        <input type="text" name="UserName" id="editUserName" class="form-control" />
+                    </div>
+                    <div class="mb-3">
+                        <label>New Password</label>
+                        <input type="text" name="Password" class="form-control" />
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="submit" class="btn btn-primary">Save</button>
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function openEditUser(id, fullName, userName) {
+        document.getElementById('editUserId').value = id;
+        document.getElementById('editFullName').value = fullName;
+        document.getElementById('editUserName').value = userName;
+        var modal = new bootstrap.Modal(document.getElementById('editUserModal'));
+        modal.show();
+    }
+</script>

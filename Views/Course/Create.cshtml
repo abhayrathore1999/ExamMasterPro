@@ -1,0 +1,26 @@
+﻿@model ExamMasterPro.Models.Course
+
+<h2>Add New Course</h2>
+
+<form method="post">
+
+    <div class="mb-3">
+        <label>Course Name</label>
+        <input asp-for="CourseName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Description</label>
+        <input asp-for="Description" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Active</label>
+        <input asp-for="IsActive" type="checkbox" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">
+        Save Course
+    </button>
+
+</form>

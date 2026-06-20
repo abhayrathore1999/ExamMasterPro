@@ -1,0 +1,154 @@
+﻿@using ExamMasterPro.Models
+
+@{
+    ViewBag.Title = "Bulk Upload Questions";
+    var previewList = ViewBag.PreviewList as List<BulkQuestionPreview>;
+}
+
+<h2>Bulk Upload Questions</h2>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+@if (TempData["Error"] != null)
+{
+    <div class="alert alert-danger">@TempData["Error"]</div>
+}
+
+<div class="card p-4">
+    <form method="post" action="/BulkUpload/Preview" enctype="multipart/form-data">
+        @Html.AntiForgeryToken()
+
+        <div class="mb-3">
+            <label>Select Course</label>
+            <select name="CourseId" class="form-control">
+                <option value="">-- Select Course --</option>
+                @foreach (var course in ViewBag.Courses)
+                {
+                    <option value="@course.Id">@course.CourseName</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>Select Subject</label>
+            <select name="SubjectId" class="form-control">
+                <option value="">-- Select Subject --</option>
+                @foreach (var subject in ViewBag.Subjects)
+                {
+                    <option value="@subject.Id">@subject.SubjectName</option>
+                }
+            </select>
+        </div>
+
+        <div class="mb-3">
+            <label>Select Excel File</label>
+            <input type="file" name="excelFile" class="form-control" accept=".xlsx" />
+        </div>
+
+        <button type="submit" class="btn btn-primary">Preview Questions</button>
+    </form>
+</div>
+
+@if (previewList != null && previewList.Count > 0)
+{
+    int duplicateCount = previewList.Count(p => p.IsDuplicate);
+    int newCount = previewList.Count(p => !p.IsDuplicate);
+
+    <hr />
+    <h4>Preview</h4>
+
+    <div class="mb-3">
+        <span class="badge bg-success me-2">New: @newCount</span>
+        <span class="badge bg-danger">Duplicates: @duplicateCount</span>
+    </div>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Sr. No.</th>
+                <th>Question</th>
+                <th>Option A</th>
+                <th>Option B</th>
+                <th>Option C</th>
+                <th>Option D</th>
+                <th>Correct</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            @for (int i = 0; i < previewList.Count; i++)
+            {
+                var item = previewList[i];
+                <tr class="@(item.IsDuplicate ? "table-danger" : "")">
+                    <td>@(i + 1)</td>
+                    <td>@item.QuestionText</td>
+                    <td>@item.OptionA</td>
+                    <td>@item.OptionB</td>
+                    <td>@item.OptionC</td>
+                    <td>@item.OptionD</td>
+                    <td>@item.CorrectAnswer</td>
+                    <td>
+                        @if (item.IsDuplicate)
+                        {
+                            <span class="badge bg-danger">Duplicate</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">New</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    @if (newCount > 0)
+    {
+        <form method="post" action="/BulkUpload/ConfirmUpload"
+              onsubmit="return confirm('Are you sure want to upload new questions? Duplicates will be skipped.')">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="CourseId" value="@ViewBag.CourseId" />
+            <input type="hidden" name="SubjectId" value="@ViewBag.SubjectId" />
+            <button type="submit" class="btn btn-success">
+                Confirm Upload (@newCount New Questions)
+            </button>
+        </form>
+    }
+    else
+    {
+        <div class="alert alert-warning">All questions are duplicates. Nothing to upload.</div>
+    }
+}
+
+<hr />
+<div class="card p-4 mt-3">
+    <h5>Excel File Format</h5>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Column A</th>
+                <th>Column B</th>
+                <th>Column C</th>
+                <th>Column D</th>
+                <th>Column E</th>
+                <th>Column F</th>
+                <th>Column G</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Question</td>
+                <td>Option A</td>
+                <td>Option B</td>
+                <td>Option C</td>
+                <td>Option D</td>
+                <td>Correct Answer (A/B/C/D)</td>
+                <td>Explanation (Optional)</td>
+            </tr>
+        </tbody>
+    </table>
+    <p class="text-danger">Row 1 = Header Row. Data starts from Row 2.</p>
+</div>

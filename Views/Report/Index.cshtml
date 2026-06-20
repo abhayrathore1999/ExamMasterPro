@@ -1,0 +1,93 @@
+﻿@{
+    var studentSummary = ViewBag.StudentSummary as dynamic;
+    var testSummary = ViewBag.TestSummary as dynamic;
+}
+
+<h2>Reports</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-primary text-white p-3 text-center">
+            <h5>Total Attempts</h5>
+            <h2>@ViewBag.TotalResults</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-success text-white p-3 text-center">
+            <h5>Total Students</h5>
+            <h2>@ViewBag.TotalStudents</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-white p-3 text-center">
+            <h5>Total Tests</h5>
+            <h2>@ViewBag.TotalTests</h2>
+        </div>
+    </div>
+</div>
+
+<h4>Student wise Report</h4>
+<table class="table table-bordered mb-4">
+    <thead>
+        <tr>
+            <th>Sr.</th>
+            <th>Student Name</th>
+            <th>Total Tests</th>
+            <th>Total Correct</th>
+            <th>Total Wrong</th>
+            <th>Total Skipped</th>
+            <th>Avg Score</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (ViewBag.StudentSummary != null)
+        {
+            int sr = 1;
+            foreach (var item in ViewBag.StudentSummary)
+            {
+                <tr>
+                    <td>@sr</td>
+                    <td>@item.StudentName</td>
+                    <td>@item.TotalTests</td>
+                    <td>@item.TotalCorrect</td>
+                    <td>@item.TotalWrong</td>
+                    <td>@item.TotalSkipped</td>
+                    <td>@Math.Round((double)item.AverageScore, 2)</td>
+                </tr>
+                sr++;
+            }
+        }
+    </tbody>
+</table>
+
+<h4>Test wise Report</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Sr.</th>
+            <th>Test Name</th>
+            <th>Total Attempts</th>
+            <th>Highest Score</th>
+            <th>Lowest Score</th>
+            <th>Avg Score</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (ViewBag.TestSummary != null)
+        {
+            int sr = 1;
+            foreach (var item in ViewBag.TestSummary)
+            {
+                <tr>
+                    <td>@sr</td>
+                    <td>@item.TestName</td>
+                    <td>@item.TotalAttempts</td>
+                    <td>@item.HighestScore</td>
+                    <td>@item.LowestScore</td>
+                    <td>@Math.Round((double)item.AverageScore, 2)</td>
+                </tr>
+                sr++;
+            }
+        }
+    </tbody>
+</table>

@@ -1,0 +1,133 @@
+﻿@model List<ExamMasterPro.Models.Question>
+
+<h2>Questions</h2>
+
+<a href="/Question/Create" class="btn btn-success mb-3">Add New Question</a>
+
+<div class="card p-3 mb-4">
+    <form method="get" action="/Question/Index">
+        <div class="row">
+            <div class="col-md-3">
+                <label>Course</label>
+                <select name="CourseId" class="form-control">
+                    <option value="">-- All Courses --</option>
+                    @foreach (var course in ViewBag.Courses)
+                    {
+                        if (ViewBag.SelectedCourse != null && ViewBag.SelectedCourse == course.Id)
+                        {
+                            <option value="@course.Id" selected>@course.CourseName</option>
+                        }
+                        else
+                        {
+                            <option value="@course.Id">@course.CourseName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label>Subject</label>
+                <select name="SubjectId" class="form-control">
+                    <option value="">-- All Subjects --</option>
+                    @foreach (var subject in ViewBag.Subjects)
+                    {
+                        if (ViewBag.SelectedSubject != null && ViewBag.SelectedSubject == subject.Id)
+                        {
+                            <option value="@subject.Id" selected>@subject.SubjectName</option>
+                        }
+                        else
+                        {
+                            <option value="@subject.Id">@subject.SubjectName</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label>From Date</label>
+                <input type="date" name="FromDate" class="form-control" value="@ViewBag.FromDate" />
+            </div>
+            <div class="col-md-2">
+                <label>To Date</label>
+                <input type="date" name="ToDate" class="form-control" value="@ViewBag.ToDate" />
+            </div>
+            <div class="col-md-2 d-flex align-items-end">
+                <button type="submit" class="btn btn-primary w-100">Search</button>
+            </div>
+        </div>
+    </form>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <p>Total: <strong>@ViewBag.Total</strong> questions found.</p>
+
+    <form method="post" action="/Question/DeleteSelected">
+        @Html.AntiForgeryToken()
+
+        <button type="submit" class="btn btn-danger mb-3"
+                onclick="return confirm('Are you sure want to delete?')">
+            Delete Selected
+        </button>
+
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Select</th>
+                    <th>Sr. No.</th>
+                    <th>Question</th>
+                    <th>Course</th>
+                    <th>Subject</th>
+                    <th>Correct Answer</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < Model.Count; i++)
+                {
+                    var item = Model[i];
+                    <tr>
+                        <td><input type="checkbox" name="selectedIds" value="@item.Id" /></td>
+                        <td>@(((ViewBag.Page - 1) * 20) + i + 1)</td>
+                        <td>@item.QuestionText</td>
+                        <td>@item.Course.CourseName</td>
+                        <td>@item.Subject.SubjectName</td>
+                        <td>@item.CorrectAnswer</td>
+                        <td>
+                            <a href="/Question/Edit/@item.Id" class="btn btn-warning btn-sm">Edit</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </form>
+
+    @if (ViewBag.TotalPages > 1)
+    {
+        <nav>
+            <ul class="pagination">
+                @for (int p = 1; p <= ViewBag.TotalPages; p++)
+                {
+                    if (ViewBag.Page == p)
+                    {
+                        <li class="page-item active">
+                            <a class="page-link" href="/Question/Index?CourseId=@ViewBag.SelectedCourse&SubjectId=@ViewBag.SelectedSubject&FromDate=@ViewBag.FromDate&ToDate=@ViewBag.ToDate&page=@p">@p</a>
+                        </li>
+                    }
+                    else
+                    {
+                        <li class="page-item">
+                            <a class="page-link" href="/Question/Index?CourseId=@ViewBag.SelectedCourse&SubjectId=@ViewBag.SelectedSubject&FromDate=@ViewBag.FromDate&ToDate=@ViewBag.ToDate&page=@p">@p</a>
+                        </li>
+                    }
+                }
+            </ul>
+        </nav>
+    }
+}
+else if (Model != null && Model.Count == 0 && (ViewBag.SelectedCourse != null || ViewBag.SelectedSubject != null || ViewBag.FromDate != null))
+{
+    <div class="alert alert-warning">No questions found.</div>
+}
+else
+{
+    <div class="alert alert-info">Please select filter and click Search to view questions.</div>
+}

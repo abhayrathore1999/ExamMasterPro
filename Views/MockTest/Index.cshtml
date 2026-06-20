@@ -1,0 +1,54 @@
+﻿@model List<ExamMasterPro.Models.MockTest>
+
+<h2>Mock Tests</h2>
+
+<a href="/MockTest/Create" class="btn btn-success mb-3">Add New Test</a>
+
+<form method="post" action="/MockTest/DeleteSelected">
+
+    <button type="submit" class="btn btn-danger mb-3"
+            onclick="return confirm('Are you sure want to delete?')">
+        Delete Selected
+    </button>
+
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Select</th>
+                <th>Sr. No.</th>
+                <th>Test Name</th>
+                <th>Course</th>
+                <th>Subjects</th>
+                <th>Questions</th>
+                <th>Timer (Min)</th>
+                <th>Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td><input type="checkbox" name="selectedIds" value="@item.Id" /></td>
+                    <td>@(Model.IndexOf(item) + 1)</td>
+                    <td>@item.TestName</td>
+                    <td>@item.Course.CourseName</td>
+                    <td>
+                        @if (item.MockTestSubjects != null)
+                        {
+                            @string.Join(", ", item.MockTestSubjects.Select(ms => ms.Subject?.SubjectName))
+                        }
+                    </td>
+                    <td>@item.TotalQuestions</td>
+                    <td>@item.TimerMinutes</td>
+                    <td>@item.IsActive</td>
+                    <td>
+                        <a href="/MockTest/Edit/@item.Id" class="btn btn-warning btn-sm">Edit</a>
+                        <a href="/MockTest/StartTest/@item.Id" class="btn btn-primary btn-sm">Start Test</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</form>

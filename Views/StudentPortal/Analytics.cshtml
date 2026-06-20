@@ -1,0 +1,181 @@
+﻿@{
+    Layout = null;
+    var results = ViewBag.Results as List<ExamMasterPro.Models.TestResult>;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>My Analytics</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+</head>
+<body>
+
+    <nav class="navbar navbar-dark bg-dark px-3">
+        <span class="navbar-brand">ExamMaster Pro</span>
+        <span class="text-white">@ViewBag.StudentName</span>
+        <a href="/StudentPortal/Dashboard" class="btn btn-secondary btn-sm me-2">Back</a>
+        <a href="/StudentPortal/Logout" class="btn btn-warning btn-sm">Logout</a>
+    </nav>
+
+    <div class="container mt-4">
+
+        <h4>My Performance Analytics</h4>
+
+        <div class="card p-3 mb-4">
+            <form method="post" action="/StudentPortal/Analytics">
+                @Html.AntiForgeryToken()
+                <div class="row">
+                    <div class="col-md-4">
+                        <label>From Date</label>
+                        <input type="date" name="FromDate" class="form-control"
+                               value="@ViewBag.FromDate" />
+                    </div>
+                    <div class="col-md-4">
+                        <label>To Date</label>
+                        <input type="date" name="ToDate" class="form-control"
+                               value="@ViewBag.ToDate" />
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary w-100">Filter</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        @if (results != null && results.Count > 0)
+        {
+            int totalCorrect = results.Sum(r => r.Correct);
+            int totalWrong = results.Sum(r => r.Wrong);
+            int totalSkipped = results.Sum(r => r.Skipped);
+            int totalTests = results.Count;
+
+            <div class="row mb-4">
+                <div class="col-md-3">
+                    <div class="card bg-primary text-white p-3 text-center">
+                        <h5>Tests Attempted</h5>
+                        <h2>@totalTests</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-success text-white p-3 text-center">
+                        <h5>Total Correct</h5>
+                        <h2>@totalCorrect</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-danger text-white p-3 text-center">
+                        <h5>Total Wrong</h5>
+                        <h2>@totalWrong</h2>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="card bg-warning text-white p-3 text-center">
+                        <h5>Total Skipped</h5>
+                        <h2>@totalSkipped</h2>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mb-4">
+                <div class="col-md-8">
+                    <div class="card p-3">
+                        <h5>Score Trend</h5>
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="card p-3">
+                        <h5>Overall Performance</h5>
+                        <canvas id="pieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card p-3">
+                <h5>Test History</h5>
+                <table class="table table-bordered">
+                    <thead>
+                        <tr>
+                            <th>Sr.</th>
+                            <th>Test Name</th>
+                            <th>Score</th>
+                            <th>Correct</th>
+                            <th>Wrong</th>
+                            <th>Skipped</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @{
+                            int sr = 1;
+                        }
+                        @foreach (var item in results)
+                        {
+                            <tr>
+                                <td>@sr</td>
+                                <td>@item.MockTest.TestName</td>
+                                <td>@item.Score</td>
+                                <td>@item.Correct</td>
+                                <td>@item.Wrong</td>
+                                <td>@item.Skipped</td>
+                                <td>@item.AttemptedDate.ToString("dd-MM-yyyy")</td>
+                            </tr>
+                            sr++;
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                var labels = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(results.Select(r => r.AttemptedDate.ToString("dd-MM-yyyy")).ToList()));
+                var correctData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(results.Select(r => r.Correct).ToList()));
+                var wrongData = @Html.Raw(Newtonsoft.Json.JsonConvert.SerializeObject(results.Select(r => r.Wrong).ToList()));
+
+                new Chart(document.getElementById('trendChart'), {
+                type: 'line',
+                data: {
+                labels: labels,
+                datasets: [
+                {
+                label: 'Correct',
+                data: correctData,
+                borderColor: '#198754',
+                tension: 0.3,
+                fill: false
+                },
+                {
+                label: 'Wrong',
+                data: wrongData,
+                borderColor: '#dc3545',
+                tension: 0.3,
+                fill: false
+                }
+                ]
+                },
+                options: { responsive: true }
+                });
+
+                new Chart(document.getElementById('pieChart'), {
+                type: 'pie',
+                data: {
+                labels: ['Correct', 'Wrong', 'Skipped'],
+                datasets: [{
+                data: [@totalCorrect, @totalWrong, @totalSkipped],
+                backgroundColor: ['#198754', '#dc3545', '#ffc107']
+                }]
+                },
+                options: { responsive: true }
+                });
+            </script>
+        }
+        else
+        {
+            <div class="alert alert-info">No results found for selected date range.</div>
+        }
+
+    </div>
+</body>
+</html>

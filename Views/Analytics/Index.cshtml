@@ -1,0 +1,106 @@
+﻿@{
+    ViewBag.Title = "Analytics";
+}
+
+<h2>Analytics</h2>
+
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="card bg-success text-white p-3 text-center">
+            <h5>Total Correct</h5>
+            <h2>@ViewBag.TotalCorrect</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-danger text-white p-3 text-center">
+            <h5>Total Wrong</h5>
+            <h2>@ViewBag.TotalWrong</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card bg-warning text-white p-3 text-center">
+            <h5>Total Skipped</h5>
+            <h2>@ViewBag.TotalSkipped</h2>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Test wise Average Score</h5>
+            <canvas id="testChart"></canvas>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Student wise Total Correct</h5>
+            <canvas id="studentChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card p-3">
+            <h5>Overall Performance</h5>
+            <canvas id="pieChart"></canvas>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    var testLabels = @Html.Raw(ViewBag.TestLabels);
+    var testAvgScores = @Html.Raw(ViewBag.TestAvgScores);
+    var studentLabels = @Html.Raw(ViewBag.StudentLabels);
+    var studentScores = @Html.Raw(ViewBag.StudentScores);
+
+    // Test wise Bar Chart
+    new Chart(document.getElementById('testChart'), {
+    type: 'bar',
+    data: {
+    labels: testLabels,
+    datasets: [{
+    label: 'Avg Correct',
+    data: testAvgScores,
+    backgroundColor: '#0d6efd'
+    }]
+    },
+    options: {
+    responsive: true,
+    scales: { y: { beginAtZero: true } }
+    }
+    });
+
+    // Student wise Bar Chart
+    new Chart(document.getElementById('studentChart'), {
+    type: 'bar',
+    data: {
+    labels: studentLabels,
+    datasets: [{
+    label: 'Total Correct',
+    data: studentScores,
+    backgroundColor: '#198754'
+    }]
+    },
+    options: {
+    responsive: true,
+    scales: { y: { beginAtZero: true } }
+    }
+    });
+
+    // Pie Chart
+    new Chart(document.getElementById('pieChart'), {
+    type: 'pie',
+    data: {
+    labels: ['Correct', 'Wrong', 'Skipped'],
+    datasets: [{
+    data: [@ViewBag.TotalCorrect, @ViewBag.TotalWrong, @ViewBag.TotalSkipped],
+    backgroundColor: ['#198754', '#dc3545', '#ffc107']
+    }]
+    },
+    options: { responsive: true }
+    });
+</script>

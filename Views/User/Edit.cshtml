@@ -1,0 +1,60 @@
+﻿@model ExamMasterPro.Models.StudentUser
+
+<h2>Edit User</h2>
+
+<form method="post" action="/User/Edit">
+    @Html.AntiForgeryToken()
+
+    <input asp-for="Id" type="hidden" />
+
+    <div class="mb-3">
+        <label>Full Name</label>
+        <input asp-for="FullName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Username</label>
+        <input asp-for="UserName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Password</label>
+        <input asp-for="Password" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Mobile</label>
+        <input asp-for="Mobile" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Email</label>
+        <input asp-for="Email" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Assign Courses</label>
+        <div class="border p-2">
+            @foreach (var course in ViewBag.Courses)
+            {
+                bool isSelected = ViewBag.SelectedCourses != null &&
+                    ((List<int>)ViewBag.SelectedCourses).Contains(course.Id);
+                <div class="form-check">
+                    <input class="form-check-input" type="checkbox"
+                           name="SelectedCourseIds" value="@course.Id"
+                    @(isSelected ? "checked" : "") />
+                    <label class="form-check-label">@course.CourseName</label>
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label>Active</label>
+        <input asp-for="IsActive" type="checkbox" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update User</button>
+    <a href="/User/Index" class="btn btn-secondary">Back</a>
+
+</form>

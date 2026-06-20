@@ -1,0 +1,33 @@
+﻿@model ExamMasterPro.Models.Subject
+
+<h2>Edit Subject</h2>
+
+<form method="post">
+
+    <input asp-for="Id" type="hidden" />
+
+    <div class="mb-3">
+        <label>Subject Name</label>
+        <input asp-for="SubjectName" class="form-control" />
+    </div>
+
+    <div class="mb-3">
+        <label>Course</label>
+        <select asp-for="CourseId" class="form-control">
+            <option value="">-- Select Course --</option>
+            @foreach (var course in ViewBag.Courses)
+            {
+                <option value="@course.Id">@course.CourseName</option>
+            }
+        </select>
+    </div>
+
+    <div class="mb-3">
+        <label>Active</label>
+        <input asp-for="IsActive" type="checkbox" />
+    </div>
+
+    <button type="submit" class="btn btn-primary">Update Subject</button>
+    <a href="/Subject/Index" class="btn btn-secondary">Back</a>
+
+</form>
